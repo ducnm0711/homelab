@@ -25,7 +25,7 @@ services:
 
   # --- TIER 01: CORE SERVICES (PARALLEL) ---
   01-byparr:
-    image: ghcr.io/thephaseless/byparr:3.0.4
+    image: ghcr.io/thephaseless/byparr:3.1.1
     container_name: 01-byparr
     networks:
       proxy:
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   01-qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
     container_name: 01-qbittorrent
     networks:
       proxy:
@@ -53,12 +53,15 @@ services:
       WEBUI_PORT: 8080
     volumes:
       - /mnt/fast/app/qbittorrent:/config
+      - /mnt/media-00/movies:/movies-hd
+      - /mnt/media-00/series:/series-hd
       - /mnt/media-01:/movies
       - /mnt/media-02:/series
     ports:
       - 8080:8080       # Web UI (Local LAN Access)
       - 6881:6881       # Torrent TCP
       - 6881:6881/udp   # Torrent UDP
+    restart: unless-stopped
     labels:
       - "traefik.enable=true"
       - "traefik.http.services.qbittorrent.loadbalancer.server.port=8080"
@@ -79,11 +82,10 @@ services:
       - "traefik.http.middlewares.qbt-headers.headers.customrequestheaders.X-Frame-Options=SAMEORIGIN"
       - "traefik.http.middlewares.qbt-headers.headers.customrequestheaders.Referer="
       - "traefik.http.middlewares.qbt-headers.headers.customrequestheaders.Origin="
-    restart: unless-stopped
 
   # --- TIER 02: INDEXER HUB ---
   02-prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.6.5
+    image: lscr.io/linuxserver/prowlarr:3.1.0
     container_name: 02-prowlarr
     depends_on:
       01-byparr:
@@ -104,7 +106,7 @@ services:
 
   # --- TIER 03: PVR MANAGERS (PARALLEL) ---
   03-radarr:
-    image: lscr.io/linuxserver/radarr:6.4.4
+    image: lscr.io/linuxserver/radarr:7.0.3
     container_name: 03-radarr
     depends_on:
       01-qbittorrent:
@@ -119,16 +121,17 @@ services:
       <<: *common-env
     volumes:
       - /mnt/fast/app/radarr:/config
+      - /mnt/media-00/movies:/movies-hd
       - /mnt/media-01:/movies
     ports:
       - 7878:7878
     labels:
       - "traefik.enable=true"
-      - "traefik.http.services.radarr.loadbalancer.server.port=7878"
       - "traefik.http.routers.radarr.rule=Host(`home-media.akita-beaufort.ts.net`) && PathPrefix(`/radarr`)"
       - "traefik.http.routers.radarr.entrypoints=websecure"
       - "traefik.http.routers.radarr.tls=true"
       - "traefik.http.routers.radarr.tls.certresolver=tailscale"
+      - "traefik.http.services.radarr.loadbalancer.server.port=7878"
       - "traefik.http.routers.radarr.middlewares=authelia@docker"
       # - "traefik.http.routers.radarr.middlewares=setup-auth@file"
     restart: unless-stopped
@@ -149,16 +152,17 @@ services:
       <<: *common-env
     volumes:
       - /mnt/fast/app/sonarr:/config
+      - /mnt/media-00/series:/series-hd
       - /mnt/media-02:/series
     ports:
       - 8989:8989
     labels:
       - "traefik.enable=true"
-      - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
       - "traefik.http.routers.sonarr.rule=Host(`home-media.akita-beaufort.ts.net`) && PathPrefix(`/sonarr`)"
       - "traefik.http.routers.sonarr.entrypoints=websecure"
       - "traefik.http.routers.sonarr.tls=true"
       - "traefik.http.routers.sonarr.tls.certresolver=tailscale"
+      - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
       - "traefik.http.routers.sonarr.middlewares=authelia@docker"
       # - "traefik.http.routers.sonarr.middlewares=setup-auth@file"
     restart: unless-stopped
@@ -181,6 +185,8 @@ services:
       BAZARR__SERVER__URLBASE: /bazarr
     volumes:
       - /mnt/fast/app/bazarr:/config
+      - /mnt/media-00/movies:/movies-hd
+      - /mnt/media-00/series:/series-hd
       - /mnt/media-01:/movies
       - /mnt/media-02:/series
     ports:
@@ -212,6 +218,8 @@ services:
       proxy:
         aliases:
           - jellyfin
+    extra_hosts:
+      - "home-media.akita-beaufort.ts.net:172.16.2.6"
     environment:
       TZ: Etc/GMT-7
       JELLYFIN_CACHE_DIR: /cache
@@ -222,6 +230,8 @@ services:
       - /mnt/fast/app/jellyfin:/config
       - /mnt/fast/app/jellyfin/cache:/cache
       - jellyfin-transcodes:/cache/transcodes
+      - /mnt/media-00/movies:/movies-hd
+      - /mnt/media-00/series:/series-hd
       - /mnt/media-01:/movies
       - /mnt/media-02:/series
     labels:
@@ -232,7 +242,6 @@ services:
       - "traefik.http.routers.jellyfin.tls.certresolver=tailscale"
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
       # - "traefik.http.routers.jellyfin.middlewares=setup-auth@file"
-
 volumes:
   jellyfin-transcodes:
 

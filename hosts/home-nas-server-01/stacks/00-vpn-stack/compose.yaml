@@ -3,7 +3,7 @@ version: "3.8"
 services:
   # --- TIER 00: GATEWAY & ROUTING ---
   00-traefik:
-    image: traefik:v3.7.16
+    image: traefik:v3.8.0
     container_name: 00-traefik
     hostname: home-media
     restart: unless-stopped
@@ -36,7 +36,7 @@ services:
 
   # --- TIER 01: VPN / SECURE TUNNEL ---
   01-tailscale:
-    image: ghcr.io/tailscale/tailscale:v1.104.2
+    image: ghcr.io/tailscale/tailscale:v1.106.3
     container_name: 01-tailscale
     restart: unless-stopped
     network_mode: "service:00-traefik"
@@ -59,7 +59,7 @@ services:
 
   # --- TIER 02: DASHBOARD ---
   02-homepage:
-    image: ghcr.io/gethomepage/homepage:v2.6.0
+    image: ghcr.io/gethomepage/homepage:v2.9.1
     container_name: 02-homepage
     restart: unless-stopped
     entrypoint:
