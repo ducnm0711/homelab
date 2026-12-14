@@ -1,81 +1,120 @@
-# Network (Underlay) — Deployed
+# Network underlay - deployed state
 
-This document describes the **deployed** underlay/network state for the homelab edge and LAN segmentation.  
-**Source of truth (deployed):** this file.  
-**Reference/script (read-only in repo):** [`network-config-draft.sh`](../../scripts/network-config-draft.sh) is an OpenWrt 25.12.6 (NR3053) configuration script kept as a reference; it is **not** updated by routine doc changes and may not reflect every live tweak. When in doubt, trust the live router/config and update this doc.
+This document describes the deployed underlay network.
+The underlay covers the edge, the VLANs, the addressing, and the firewall.
+This file is the source of truth for the deployed state.
+The file [`network-config-draft.sh`](../../scripts/network-config-draft.sh) is a read-only reference.
+The script configures OpenWrt 25.12.6 on an SDMC NR3053 router.
+The script may lag live changes.
+Trust the live router configuration when records disagree.
+Update this document after each network change.
 
-## Edge / Internet
+## Edge and Internet
 
-- **ISP/ONT (Viettel):** default router mode left in place at **`192.168.1.1`** (untouched).
-- **Router:** SDMC **NR3053**, running **OpenWrt 25.12.6**.
-- **WAN (NR3053):** static **`192.168.1.2/24`**, gateway **`192.168.1.1`**, custom DNS **`1.1.1.1`** (script reference also lists `8.8.8.8` fallback in the finalized script). Connected to **Viettel modem/ONT LAN port 2**.
-- **No inbound port forwarding** is relied on for homelab app exposure (app access is via Tailscale/Traefik as described in `architecture/README.md`).
+- The Viettel ONT uses router mode at `192.168.1.1`.
+- The ONT stays untouched.
+- The router is an SDMC NR3053.
+- The router runs OpenWrt 25.12.6.
+- The NR3053 WAN side uses the static address `192.168.1.2/24`.
+- The WAN gateway is `192.168.1.1`.
+- The WAN DNS server is `1.1.1.1`.
+- The reference script also lists `8.8.8.8` as a fallback DNS server.
+- The NR3053 connects to LAN port 2 on the Viettel ONT.
+- No inbound port forwarding exposes homelab applications.
+- Tailscale and Traefik provide application access.
+- See [System architecture](README.md) for the application topology.
 
-## Switches / physical notes (as deployed)
+## Switches
 
-- `home-nas-server-01` (TrueNAS SCALE) is wired via a **TP-Link LS108G** switch on NR3053 **lan1**.
+- A TP-Link LS108G connects `home-nas-server-01` to NR3053 `lan1`.
 
-## Bridge / VLAN segmentation (DSA)
+## VLAN segmentation
 
-- Bridge: `br-lan` with VLAN filtering (DSA). Three VLANs are used:
+The router uses bridge `br-lan` with VLAN filtering.
+The router uses DSA for the bridge ports.
+Three VLANs are in use.
 
-| VLAN | Name (intent) | Bridge device | Ports (untagged) | Wi‑Fi |
-|------|----------------|---------------|------------------|-------|
-| 10 | Infra | `br-lan.10` | `lan1`, `lan2` | — |
-| 20 | Trusted | `br-lan.20` | `lan3` | `Lab-Trusted` (5 GHz, radio1) |
-| 30 | IoT | `br-lan.30` | — | `Lab-IoT` (2.4 GHz, radio0) |
+| VLAN | Name | Bridge device | Untagged ports | Wi-Fi |
+| --- | --- | --- | --- | --- |
+| 10 | Infra | `br-lan.10` | `lan1`, `lan2` | None |
+| 20 | Trusted | `br-lan.20` | `lan3` | `Lab-Trusted` on 5 GHz, radio1 |
+| 30 | IoT | `br-lan.30` | None | `Lab-IoT` on 2.4 GHz, radio0 |
 
-## Addressing (deployed)
+## Addressing
 
-Prefix length **`/24`** (255.255.255.0) for all homelab subnets.
+All homelab subnets use the prefix length `/24`.
+The mask is `255.255.255.0`.
 
-### VLAN10 — Infra (`network.lan`, `br-lan.10`)
+### VLAN 10 - Infra
 
-- **Gateway/Router:** `10.10.10.1/24` (Viettel/SDMC NR3053, `br-lan.10`)
-- **DHCP:** start `100`, limit `100` → pool **`10.10.10.100–10.10.10.199`**, lease **12h**
-- **DNS (DHCP option 6):** `10.10.10.11` (Pi-hole)
+The VLAN uses network `network.lan` and device `br-lan.10`.
+The gateway is `10.10.10.1/24` on the NR3053.
 
-**Static/reserved hosts (deployed):**
+- DHCP starts at `100` and uses a limit of `100`.
+- The DHCP pool is `10.10.10.100-10.10.10.199`.
+- The lease time is 12 hours.
+- DHCP option 6 gives DNS server `10.10.10.11`.
 
-| IP | Host | Notes |
-|----|------|-------|
-| `10.10.10.1` | Viettel/SDMC NR3053 Gateway | `br-lan.10` / infra |
-| `10.10.10.11` | `dns-sinkhole-pi-01` | Raspberry Pi 3B, wired to NR3053 `lan2`. Pi-hole v6 + dnscrypt-proxy; `dns.listeningMode = ALL` |
-| `10.10.10.69` | `home-nas-server-01` | TrueNAS SCALE + Docker stacks + Tailscale subnet router, wired via TP-Link LS108G on NR3053 `lan1` |
+| IP address | Host | Notes |
+| --- | --- | --- |
+| `10.10.10.1` | NR3053 gateway | Infra network on `br-lan.10` |
+| `10.10.10.11` | `dns-sinkhole-pi-01` | Pi-hole v6 and dnscrypt-proxy on NR3053 `lan2` |
+| `10.10.10.69` | `home-nas-server-01` | TrueNAS SCALE, Docker stacks, and Tailscale subnet router |
 
-### VLAN20 — Trusted (`network.trusted`, `br-lan.20`)
+The Pi-hole setting `dns.listeningMode` is `ALL`.
+The NAS connects through a TP-Link LS108G on NR3053 `lan1`.
 
-- **Gateway/Router:** `10.10.20.1/24`
-- **DHCP:** start `100`, limit `100` → pool **`10.10.20.100–10.10.20.199`**, lease **12h**
-- **DNS (DHCP option 6):** `10.10.10.11`
+### VLAN 20 - Trusted
 
-### VLAN30 — IoT (`network.iot`, `br-lan.30`)
+The VLAN uses network `network.trusted` and device `br-lan.20`.
+The gateway is `10.10.20.1/24`.
 
-- **Gateway/Router:** `10.10.30.1/24`
-- **DHCP:** start `100`, limit `100` → pool **`10.10.30.100–10.10.30.199`**, lease **12h**
-- **DNS (DHCP option 6):** `10.10.10.11`
-- **Router UI/input:** IoT zone input is **`REJECT`** (devices/clients on IoT should not manage the router).
+- DHCP starts at `100` and uses a limit of `100`.
+- The DHCP pool is `10.10.20.100-10.10.20.199`.
+- The lease time is 12 hours.
+- DHCP gives DNS server `10.10.10.11`.
 
-## Wi‑Fi (deployed)
+### VLAN 30 - IoT
 
-| SSID | Band | Bridge/network | Security | Notes |
-|------|------|----------------|----------|-------|
-| `Lab-Trusted` | 5 GHz (radio1) | `trusted` / VLAN 20 | WPA2/WPA3-SAE mixed (`sae-mixed`) | Country `VN` |
-| `Lab-IoT` | 2.4 GHz (radio0) | `iot` / VLAN 30 | WPA2-PSK AES (`psk2+ccmp`) | Country `VN`; AP client isolation **`isolate='1'`** |
+The VLAN uses network `network.iot` and device `br-lan.30`.
+The gateway is `10.10.30.1/24`.
 
-## Firewall (deployed intent)
+- DHCP starts at `100` and uses a limit of `100`.
+- The DHCP pool is `10.10.30.100-10.10.30.199`.
+- The lease time is 12 hours.
+- DHCP gives DNS server `10.10.10.11`.
+- The IoT zone rejects input to the router.
 
-Behavior implemented on NR3053 (OpenWrt firewall zones/rules), summarized:
+## Wi-Fi
 
-- **Zones (conceptual):** `infra` (VLAN10 / `lan` network), `trusted` (VLAN20), `iot` (VLAN30). `iot` has **input `REJECT`** to the router.
-- **Inter-VLAN / forwarding (high level):** `trusted` may reach `infra`, `iot`, and `wan` as allowed by rules; `iot` is restricted (see DNS rules and isolation). Exact forward set matches the deployed script/reference intent; prefer router config for the final word.
-- **Rules (deployed):**
-  - **Block-Lab-to-Family-LAN:** drop all Lab traffic destined to **`192.168.1.0/24`** via WAN (prevents homelab subnets from reaching the Viettel/LAN side range used by the ONT/default LAN).
-  - **Allow-Trusted-DNS-to-PiHole** and **Allow-IoT-DNS-to-PiHole:** allow TCP/UDP **53** from Trusted/IoT to **`10.10.10.11`** on Infra.
-  - **Block-IoT-External-DNS:** reject IoT TCP/UDP **53** and **853** to WAN (forces IoT DNS through the allowed path to Pi-hole policy).
-- **Upstream DNS behavior on router/WAN:** router uses custom DNS **`1.1.1.1`** (with **`8.8.8.8`** noted as fallback in the finalized script reference).
+| SSID | Band | Network | Security |
+| --- | --- | --- | --- |
+| `Lab-Trusted` | 5 GHz, radio1 | `trusted`, VLAN 20 | WPA2 and WPA3 SAE mixed mode |
+| `Lab-IoT` | 2.4 GHz, radio0 | `iot`, VLAN 30 | WPA2-PSK with AES |
 
-## Related docs
+The router security setting for `Lab-Trusted` is `sae-mixed`.
+The router security setting for `Lab-IoT` is `psk2+ccmp`.
+Both wireless networks use country code `VN`.
+The IoT network isolates wireless clients from each other.
 
-- Application/ingress topology (Tailscale dual-tailnet, Traefik, Portainer): [`README.md`](README.md)
-- Reference OpenWrt script (read-only): [`network-config-draft.sh`](../../scripts/network-config-draft.sh)
+## Firewall
+
+The NR3053 firewall uses the zones `infra`, `trusted`, and `iot`.
+VLAN 10 uses the `infra` zone.
+VLAN 20 uses the `trusted` zone.
+VLAN 30 uses the `iot` zone.
+Trusted traffic may reach the infra, IoT, and WAN zones when a rule allows the traffic.
+The live router configuration is the final reference for the exact forwarding rules.
+
+- Rule `Block-Lab-to-Family-LAN` drops lab traffic to `192.168.1.0/24` through the WAN side.
+- Rule `Allow-Trusted-DNS-to-PiHole` allows TCP and UDP port 53 from Trusted to `10.10.10.11`.
+- Rule `Allow-IoT-DNS-to-PiHole` allows TCP and UDP port 53 from IoT to `10.10.10.11`.
+- Rule `Block-IoT-External-DNS` rejects IoT TCP and UDP ports 53 and 853 to the WAN side.
+- The router WAN side uses DNS server `1.1.1.1`.
+- The reference script also lists `8.8.8.8` as a fallback DNS server.
+
+## Related documents
+
+- [System architecture](README.md)
+- [Storage pools](storage.md)
+- [`network-config-draft.sh`](../../scripts/network-config-draft.sh)

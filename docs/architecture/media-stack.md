@@ -1,136 +1,128 @@
-# Jellyfin & Media Automation Stack Deployment Guide
+# Media stack architecture
 
-Docker Compose stack for Jellyfin and media automation on TrueNAS SCALE (Portainer).
-
-**Traefik v3** + **Tailscale** handle HTTPS subpath routing for consumer-facing apps. A one-shot **Alpine init container** fixes Jellyfin transcode volume permissions before Jellyfin starts.
-
+This document describes the media stack on `home-nas-server-01`.
+The stack runs Docker Compose through Portainer on TrueNAS SCALE.
+Traefik and Tailscale provide HTTPS routes for the user applications.
+An Alpine init service repairs Jellyfin cache ownership before Jellyfin starts.
 Naming, cleanup, and subtitle rules are in [Media rules](media-rules.md).
-
----
+The deployment steps are in the [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md).
 
 ## Services
 
-| Service | Role | Access |
-|---|---|---|
-| **permissions-fix** | One-shot init: `chown`/`chmod` on transcode volume | None |
-| **jellyfin** | Media server / streaming | Tailnet `/jellyfin` |
-| **radarr** | Movie automation | Tailnet `/radarr` |
-| **sonarr** | TV automation | Tailnet `/sonarr` |
-| **bazarr** | Subtitle automation | Tailnet `/bazarr` |
-| **prowlarr** | Indexer manager | Tailnet `/prowlarr` |
-| **qbittorrent** | Download client | Tailnet `/qbittorrent` + torrent `6881` |
+| Compose service | Image | Role | Access |
+| --- | --- | --- | --- |
+| `00-permissions-fix` | `alpine:3.24.3` | Repairs Jellyfin transcode ownership | No route |
+| `01-byparr` | `ghcr.io/thephaseless/byparr:3.1.1` | FlareSolverr-compatible API | Host port 8191, no Traefik route |
+| `01-qbittorrent` | `lscr.io/linuxserver/qbittorrent:5.3.1` | Download client | Tailnet `/qbittorrent`, host ports 8080 and 6881 |
+| `02-prowlarr` | `lscr.io/linuxserver/prowlarr:3.1.0` | Indexer manager | LAN only, host port 9696 |
+| `03-radarr` | `lscr.io/linuxserver/radarr:7.0.3` | Movie automation | Tailnet `/radarr`, host port 7878 |
+| `03-sonarr` | `lscr.io/linuxserver/sonarr:4.0.20` | Series automation | Tailnet `/sonarr`, host port 8989 |
+| `04-bazarr` | `lscr.io/linuxserver/bazarr:1.6.2` | Subtitle automation | Tailnet `/bazarr`, host port 6767 |
+| `04-jellyfin` | `jellyfin/jellyfin:12.3` | Media server | Tailnet `/jellyfin`, host port 8096 |
 
-Traefik runs in the separate [`00-vpn-stack`](../../hosts/home-nas-server-01/stacks/00-vpn-stack); this stack joins its external `proxy` network.
+Traefik runs in the separate [`00-vpn-stack`](../../hosts/home-nas-server-01/stacks/00-vpn-stack).
+The media stack joins the external `proxy` network from that stack.
+Authelia protects the Traefik routes for Radarr, Sonarr, Bazarr, and qBittorrent.
+Jellyfin uses the SSO Authentication plugin instead of the Authelia router middleware.
+See the deployment guide for the Authelia and Jellyfin SSO steps.
 
----
+## Network exposure
 
-## Startup Order & Dependencies
+The Compose file publishes a host port for each user service.
+The host ports give LAN access to Prowlarr and qBittorrent.
+The host ports also give direct LAN access to the other user services.
+Traefik routes the services in the table below through Tailscale.
+Prowlarr has no Traefik route.
+Byparr has no Traefik route.
+The permissions fix service has no route and no host port.
 
-Only one **hard** dependency exists in Compose: Jellyfin must not start until `permissions-fix` completes successfully. Without correct ownership on the transcode volume, Jellyfin will fail at runtime.
+| Service | Traefik route | Host ports |
+| --- | --- | --- |
+| Jellyfin | `/jellyfin` | `8096` |
+| Radarr | `/radarr` | `7878` |
+| Sonarr | `/sonarr` | `8989` |
+| Bazarr | `/bazarr` | `6767` |
+| qBittorrent | `/qbittorrent` | `8080`, `6881/tcp`, `6881/udp` |
+| Prowlarr | None, LAN only | `9696` |
+| Byparr | None | `8191` |
 
-All other relationships are **soft**. Services start independently and retry connections until their peers are reachable:
+qBittorrent uses port `6881` for torrent peers.
+The other host ports serve the LAN side of each application.
+
+## Startup order
+
+Only one hard dependency exists in the Compose file.
+Jellyfin starts only after `00-permissions-fix` completes successfully.
+The transcode cache must have UID and GID `568` before Jellyfin writes to the cache.
+All other dependencies use the `service_started` condition.
+A `service_started` dependency sets a start preference only.
+The applications retry peer connections after start.
+Correct operation does not depend on the start preference.
 
 ```text
-permissions-fix ──► jellyfin          (hard: service_completed_successfully)
+00-permissions-fix --> 04-jellyfin   (hard: service_completed_successfully)
 
-prowlarr  ─┐
-qbittorrent┼──► radarr ──► bazarr     (soft: logical order only)
-           │
-           └──► sonarr                 (soft: parallel to Radarr)
-
-radarr / sonarr ──► jellyfin           (soft: media appears when *arr imports)
+01-byparr -----------+
+01-qbittorrent ------+--> 02-prowlarr
+                     |
+01-qbittorrent ------+
+02-prowlarr ---------+--> 03-radarr ---+
+                     |                 |
+01-qbittorrent ------+                 +--> 04-bazarr
+                     |                 |
+02-prowlarr ---------+--> 03-sonarr ---+
+                     |
+03-radarr -----------+--> 04-jellyfin
+03-sonarr -----------+
 ```
 
-| From | To | Type | Why |
-|---|---|---|---|
-| `permissions-fix` | `jellyfin` | **Hard** | Transcode cache must be owned by UID 568 before Jellyfin writes to it |
-| `prowlarr` | `radarr` | Soft | Radarr pulls indexers from Prowlarr; retries if Prowlarr is still starting |
-| `qbittorrent` | `radarr` | Soft | Radarr sends download jobs to qBittorrent; retries until the client responds |
-| `prowlarr` | `sonarr` | Soft | Sonarr pulls indexers from Prowlarr; retries if Prowlarr is still starting |
-| `qbittorrent` | `sonarr` | Soft | Sonarr sends download jobs to qBittorrent; retries until the client responds |
-| `radarr` | `bazarr` | Soft | Bazarr reads the Radarr library for subtitle matching |
-| `radarr` | `jellyfin` | Soft | Jellyfin scans `/movies` and `/series` on its own schedule. No Compose gate is needed. |
-| `sonarr` | `jellyfin` | Soft | Jellyfin scans `/movies` and `/series` on its own schedule. No Compose gate is needed. |
+| From | To | Type | Reason |
+| --- | --- | --- | --- |
+| `00-permissions-fix` | `04-jellyfin` | Hard | Jellyfin needs correct transcode cache ownership |
+| `01-byparr` | `02-prowlarr` | Start preference | Prowlarr uses Byparr after start |
+| `01-qbittorrent` | `02-prowlarr` | Start preference | Prowlarr connects to qBittorrent after start |
+| `01-qbittorrent` | `03-radarr` | Start preference | Radarr sends download jobs to qBittorrent |
+| `02-prowlarr` | `03-radarr` | Start preference | Radarr pulls indexers from Prowlarr |
+| `01-qbittorrent` | `03-sonarr` | Start preference | Sonarr sends download jobs to qBittorrent |
+| `02-prowlarr` | `03-sonarr` | Start preference | Sonarr pulls indexers from Prowlarr |
+| `03-radarr` | `04-bazarr` | Start preference | Bazarr reads the Radarr library |
+| `03-sonarr` | `04-bazarr` | Start preference | Bazarr reads the Sonarr library |
+| `03-radarr` | `04-jellyfin` | Start preference | Jellyfin scans the library after import |
+| `03-sonarr` | `04-jellyfin` | Start preference | Jellyfin scans the library after import |
 
-`depends_on` entries for soft dependencies (if present) only influence start *preference*, not correctness.
-Every *arr app and qBittorrent is designed to wait and reconnect when upstream services come online.
+## Data flow
 
----
+Jellyfin reads media from the datasets on the NAS host.
+Radarr and Sonarr import media into the same datasets.
+The import uses hardlinks when the paths share one file system.
+Bazarr reads the Radarr and Sonarr libraries for subtitle matching.
+qBittorrent stores downloads on the media pools.
+The cleanup sequence is in [Media rules](media-rules.md).
 
-## Architecture
+## Storage paths
 
-### Data flow
+| Host path | Container path | Content |
+| --- | --- | --- |
+| `/mnt/fast/app/<service>` | `/config` | Service configuration |
+| `/mnt/media-01` | `/movies` | Movies |
+| `/mnt/media-02` | `/series` | Series |
 
-```text
-               [ The End User ]
-                       │
-                       ▼
-┌─────────────────────────────────────────────────────┐
-│               Jellyfin (Media Server)               │
-│          Scans, transcodes, and streams media       │
-└──────────────────────────┬──────────────────────────┘
-                           │ (reads)
-═══════════════════════════▼═══════════════════════════
-     TrueNAS Datasets: /mnt/media-01, /mnt/media-02
-═══════════════════════════▲═══════════════════════════
-                           │ (hardlinks / moves)
-┌──────────────────────────┴──────────────────────────┐
-│                   Control Plane                     │
-│   ┌──────────┐    ┌──────────┐    ┌──────────┐      │
-│   │  Radarr  │───►│  Bazarr  │    │ Prowlarr │      │
-│   │ (movies) │    │  (subs)  │    │(indexers)│      │
-│   └────┬─────┘    └──────────┘    └────┬─────┘      │
-│   ┌────┴─────┐                         │            │
-│   │  Sonarr  │                         │            │
-│   │   (TV)   │                         │            │
-│   └────┬─────┘                         │            │
-│        └──────────────┬────────────────┘            │
-│                       │ (download jobs)             │
-│                       ▼                             │
-│               ┌──────────────┐                      │
-│               │ qBittorrent  │                      │
-│               └──────────────┘                      │
-└─────────────────────────────────────────────────────┘
-```
+The services use UID and GID `568`.
+The deployment guide gives the directory creation steps.
+Create the host directories before the first deployment.
 
-### Network exposure
+## Stack summary
 
-All application web UIs use Traefik over Tailscale.
-No application publishes a web UI on a host port.
+- Host: `home-nas-server-01` with TrueNAS SCALE.
+- Deployment: Portainer with Docker Compose.
+- Media server: Jellyfin `12.3`.
+- Proxy host: `home-media.akita-beaufort.ts.net`.
+- Proxy: Traefik `v3.8.0` with Tailscale TLS certificates.
+- Compose file: [`01-media-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/01-media-stack/compose.yaml).
 
-| Service | Route |
-|---|---|
-| Jellyfin | `/jellyfin` |
-| Radarr | `/radarr` |
-| Sonarr | `/sonarr` |
-| Bazarr | `/bazarr` |
-| Prowlarr | `/prowlarr` |
-| qBittorrent | `/qbittorrent` |
+## Related documents
 
-qBittorrent also publishes `6881/tcp` and `6881/udp` for torrent peers.
-
----
-
-## Stack Summary
-
-* **Host OS:** TrueNAS SCALE
-* **Deployment:** Docker Compose via Portainer
-* **Media server:** Jellyfin `12.3`
-* **Proxy / SSL:** Traefik v3 + Tailscale (`home-media.akita-beaufort.ts.net`)
-* **Permissions:** Alpine init container (`permissions-fix`)
-
----
-
-## Host Directory Preparation
-
-Config and media paths must exist and be owned by the TrueNAS apps user (UID/GID **568**) before first deploy.
-
-```bash
-# Config directories
-sudo chown -R 568:568 /mnt/fast/app/{jellyfin,bazarr,radarr,sonarr,prowlarr,qbittorrent}
-
-# Media dataset
-sudo chown -R 568:568 /mnt/{media-01,media-02}
-```
-
-The `permissions-fix` init container handles the Jellyfin transcode Docker volume on every stack start; host paths above are a one-time prerequisite.
+- [Media rules](media-rules.md)
+- [Storage pools](storage.md)
+- [System architecture](README.md)
+- [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md)
