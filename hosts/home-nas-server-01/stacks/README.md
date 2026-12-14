@@ -103,9 +103,12 @@ Before you deploy the media stack, set these router middlewares to `setup-auth@f
 Keep the native login for each application during setup.
 Do not set `External` or `None` yet.
 
-Prowlarr and qBittorrent are LAN only.
-Use their native login.
-Do not add a Traefik route for them.
+Prowlarr is LAN only.
+Use the native login for Prowlarr.
+Do not add a Traefik route for Prowlarr.
+Use the LAN port for qBittorrent during setup.
+The final Compose file also gives qBittorrent a Traefik route.
+Section 7 gives the final qBittorrent gate.
 
 ## 4. Bootstrap the applications
 
@@ -125,11 +128,15 @@ Then sign in to the application.
 Create a user in each application.
 Set the application passwords and preferences now.
 
-Open the LAN-only applications from the LAN:
+Open Prowlarr from the LAN:
 
 - Prowlarr: open `http://homelab.local:9696`.
+
+Open qBittorrent from the LAN during setup:
+
 - qBittorrent: open `http://homelab.local:8080`.
-  Read the temporary password from the container log, then create a new user.
+- Read the temporary password from the container log.
+- Create a new user in qBittorrent.
 
 The compose file sets the base URL for Jellyfin and Bazarr.
 
@@ -234,7 +241,7 @@ After login, Authelia sends the user headers to the application.
 | Bazarr | `/bazarr` | Basic auth | Authelia | None |
 | Jellyfin | `/jellyfin` | Basic auth | SSO Authentication plugin | Authelia via SSO Authentication |
 | Prowlarr | LAN only | Native LAN login | Native LAN login | Native |
-| qBittorrent | LAN only | Native LAN login | Native LAN login | Native |
+| qBittorrent | `/qbittorrent` | Native LAN login during setup | Authelia | Native |
 | Portainer | `/portainer/` | Basic auth | `[TO-DO]` SSO | Native until SSO |
 
 Switch one route at a time.
@@ -245,6 +252,7 @@ Use this order:
 3. Radarr.
 4. Sonarr.
 5. Bazarr.
+6. qBittorrent.
 
 For each route:
 
@@ -294,12 +302,19 @@ Bazarr does not need its own login because Authelia protects the route.
 1. Open `Settings > General > Authentication`.
 2. Set `Authentication` to `None`.
 
-### Prowlarr and qBittorrent
+### Prowlarr
 
-Prowlarr and qBittorrent are LAN only.
-They keep their native login.
-No Authelia rule protects them.
-Do not set `External` authentication for these applications.
+Prowlarr is LAN only.
+It keeps its native login.
+No Authelia rule protects Prowlarr.
+Do not add a Traefik route for Prowlarr.
+
+### qBittorrent
+
+The qBittorrent router uses `authelia@docker` in the final state.
+qBittorrent keeps its native login behind the Authelia gate.
+Do not set `External` authentication for qBittorrent.
+The Compose file also publishes LAN host port `8080` for qBittorrent.
 
 ### API clients
 

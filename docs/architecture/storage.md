@@ -21,7 +21,7 @@ Compose stacks bind application state under `/mnt/fast/app/`.
 ### junk
 
 `junk` is a staging zone.
-Store temporary data that can replaced.
+Store temporary data that you can replace.
 This pool does not need fault tolerance.
 
 ### media-01 and media-02

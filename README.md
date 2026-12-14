@@ -10,7 +10,7 @@ Each top-level folder is a first-class domain with its own lifecycle and tooling
 | `hosts/` | Persistent bare-metal servers and NAS hosts. | [hosts/README.md](hosts/README.md) |
 | `clusters/` | On-demand Kubernetes labs and manifests. | [clusters/README.md](clusters/README.md) |
 | `workstations/` | macOS laptop provisioning and editor settings. | [workstations/README.md](workstations/README.md) |
-| `docs/` | Architecture notes and design proposals. | [docs/architecture/README.md](docs/architecture/README.md) |
+| `docs/` | Architecture notes and design proposals. | [docs/README.md](docs/README.md) |
 | `scripts/` | Shared host automation. | [scripts/renew-tailscale-cert.sh](scripts/renew-tailscale-cert.sh) |
 
 ## Active host inventory
@@ -34,8 +34,8 @@ Do not edit a deployed stack from this repository.
 
 ## Planned hosts
 
-Two hosts are proposed but not deployed.
-See [lab-storage-mac-01](docs/proposals/lab-storage-mac-01.md) and [tl-sg105e-sw-01](docs/proposals/tl-sg105e-sw-01.md).
+One host is proposed but is not deployed.
+See [lab-storage-mac-01](docs/proposals/lab-storage-mac-01.md).
 
 ## Quickstart
 

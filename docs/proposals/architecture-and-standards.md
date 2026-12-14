@@ -1,5 +1,13 @@
 # Homelab Repository Architecture & Standards Specification (`ducnm0711/homelab`)
 
+Status: Superseded.
+The root `README.md` now defines the repository taxonomy.
+The deployed stacks now use the names `00-vpn-stack`, `01-media-stack`, and `02-auth-stack`.
+The network addresses now follow `10.10.10.0/24` and the related VLANs.
+See [`docs/architecture/network.md`](../architecture/network.md) for the deployed network.
+Keep this document as a historical record only.
+Do not use this document as a current reference.
+
 ## 1. Core Architectural & Naming Principles
 * **KISS (Keep It Simple, Stupid):** Avoid over-engineered IaC abstractions for rarely redeployed personal stacks. Rely on declarative Docker Compose, pinned versions, and embedded documentation.
 * **Strict POSIX Kebab-Case:** All directories, hostnames, files, and container aliases use lowercase alphanumeric characters and hyphens (`[a-z0-9-]`).
