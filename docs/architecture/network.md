@@ -77,5 +77,5 @@ Behavior implemented on NR3053 (OpenWrt firewall zones/rules), summarized:
 
 ## Related docs
 
-- Application/ingress topology (Tailscale dual-tailnet, Traefik, Portainer): [`architecture/README.md`](architecture/README.md)
+- Application/ingress topology (Tailscale dual-tailnet, Traefik, Portainer): [`README.md`](README.md)
 - Reference OpenWrt script (read-only): [`network-config-draft.sh`](../../scripts/network-config-draft.sh)
