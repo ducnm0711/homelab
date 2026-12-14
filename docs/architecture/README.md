@@ -30,6 +30,13 @@ To streamline configuration, eliminate external DNS complexity, and bypass wildc
 * **Container Portability:** Applications are managed as pure Docker Compose deployments inside Portainer.
 * **Edge Hardening:** No application containers expose raw network ports to the LAN or local host. The external perimeter firewall blocks all incoming WAN ports (No Port Forwarding).
 
+### Underlay / Network (LAN)
+
+Deployed underlay (edge, VLANs/subnets, DHCP/DNS, firewall/Wi‑Fi, static hosts) is documented in **[`network.md`](network.md)** (source of truth for current deployed state).  
+The repo also keeps **[`network-config-draft.sh`](../../scripts/network-config-draft.sh)** as a read-only OpenWrt 25.12.6 (NR3053) reference script.
+It may lag live changes.
+Update `network.md` when the network changes.
+
 ---
 
 ## 3. High-Level Architecture Diagrams
