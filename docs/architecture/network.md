@@ -24,9 +24,19 @@ Update this document after each network change.
 - Tailscale and Traefik provide application access.
 - See [System architecture](README.md) for the application topology.
 
-## Switches
+## Topology
 
-- A TP-Link LS108G connects `home-nas-server-01` to NR3053 `lan1`.
+The diagram shows the deployed topology.
+
+```text
+Viettel ONT (192.168.1.1)
+├── LAN 1 & WLAN ──► Family Network (192.168.1.0/24 - untouched, blocked from Lab)
+└── LAN 2 ─────────► NR3053 OpenWrt 25.12.6 (WAN: 192.168.1.2)
+                    ├── LAN 1 ───────► VLAN 10: Infra (10.10.10.0/24) ──► TrueNAS (.69)
+                    ├── LAN 2 ───────► VLAN 10: Infra (10.10.10.0/24) ──► Pi-hole DNS (.11)
+                    ├── LAN 3 + 5GHz ► VLAN 20: Trusted (10.10.20.0/24) ► Desktop, MacBook & Phone (SSID: Lab-Trusted)
+                    └── Wi-Fi 2.4GHz ► VLAN 30: IoT (10.10.30.0/24) ────► Sensors & Purifier (SSID: Lab-IoT, Isolated)
+```
 
 ## VLAN segmentation
 
@@ -62,7 +72,6 @@ The gateway is `10.10.10.1/24` on the NR3053.
 | `10.10.10.69` | `home-nas-server-01` | TrueNAS SCALE, Docker stacks, and Tailscale subnet router |
 
 The Pi-hole setting `dns.listeningMode` is `ALL`.
-The NAS connects through a TP-Link LS108G on NR3053 `lan1`.
 
 ### VLAN 20 - Trusted
 
