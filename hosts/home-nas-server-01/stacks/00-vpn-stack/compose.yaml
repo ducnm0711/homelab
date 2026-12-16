@@ -9,6 +9,7 @@ services:
     restart: unless-stopped
     networks:
       proxy:
+        ipv4_address: 172.16.2.2
         aliases:
           - traefik
           - gateway

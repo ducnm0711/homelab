@@ -219,7 +219,7 @@ services:
         aliases:
           - jellyfin
     extra_hosts:
-      - "home-media.akita-beaufort.ts.net:172.16.2.6"
+      - "home-media.akita-beaufort.ts.net:172.16.2.2"
     environment:
       TZ: Etc/GMT-7
       JELLYFIN_CACHE_DIR: /cache

@@ -18,7 +18,6 @@ services:
       proxy:
         aliases:
           - authelia
-        ipv4_address: 172.16.2.6
     expose:
       - "9091"
     labels:
