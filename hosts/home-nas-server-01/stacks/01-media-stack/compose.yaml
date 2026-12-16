@@ -6,7 +6,7 @@ x-common-env: &common-env
 services:
   # --- TIER 00: INIT TASKS ---
   00-permissions-fix:
-    image: alpine:3.24.3
+    image: alpine:3.25.0
     container_name: 00-jellyfin-permissions
     user: "root"
     volumes:
@@ -169,7 +169,7 @@ services:
 
   # --- TIER 04: DOWNSTREAM CONSUMERS (PARALLEL) ---
   04-bazarr:
-    image: lscr.io/linuxserver/bazarr:1.6.2
+    image: lscr.io/linuxserver/bazarr:1.6.3
     container_name: 04-bazarr
     depends_on:
       03-radarr:
@@ -203,7 +203,7 @@ services:
     restart: unless-stopped
 
   04-jellyfin:
-    image: jellyfin/jellyfin:12.3
+    image: jellyfin/jellyfin:12.4
     container_name: 04-jellyfin
     depends_on:
       00-permissions-fix:
