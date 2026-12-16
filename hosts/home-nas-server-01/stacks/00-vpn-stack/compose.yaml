@@ -36,7 +36,7 @@ services:
 
   # --- TIER 01: VPN / SECURE TUNNEL ---
   01-tailscale:
-    image: ghcr.io/tailscale/tailscale:v1.106.3
+    image: ghcr.io/tailscale/tailscale:v1.106.6
     container_name: 01-tailscale
     restart: unless-stopped
     network_mode: "service:00-traefik"
