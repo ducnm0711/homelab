@@ -54,3 +54,14 @@ identity_providers:
           - https://home-media.akita-beaufort.ts.net/jellyfin/sso/OID/redirect/authelia
         scopes: [openid, profile, email, groups]
         token_endpoint_auth_method: client_secret_post
+      - client_id: portainer
+        client_name: Portainer
+        client_secret: '$plaintext${{ secret "/config/secrets/portainer_client_secret" }}'
+        public: false
+        authorization_policy: one_factor
+        require_pkce: false
+        redirect_uris:
+          - https://home-media.akita-beaufort.ts.net/portainer/
+          - https://home-media.akita-beaufort.ts.net/portainer
+        scopes: [openid, profile, email, groups]
+        token_endpoint_auth_method: client_secret_post
