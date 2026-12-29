@@ -3,7 +3,7 @@ version: "3.8"
 services:
   # --- TIER 00: GATEWAY & ROUTING ---
   00-traefik:
-    image: traefik:v3.8.0
+    image: traefik:v3.8.3
     container_name: 00-traefik
     hostname: home-media
     restart: unless-stopped
