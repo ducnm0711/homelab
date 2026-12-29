@@ -6,7 +6,7 @@ x-common-env: &common-env
 services:
   # --- TIER 00: INIT TASKS ---
   00-permissions-fix:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: 00-jellyfin-permissions
     user: "root"
     volumes:
