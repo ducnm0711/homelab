@@ -106,7 +106,7 @@ services:
 
   # --- TIER 03: PVR MANAGERS (PARALLEL) ---
   03-radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     container_name: 03-radarr
     depends_on:
       01-qbittorrent:
