@@ -32,11 +32,6 @@ Portainer manages all stacks on the TrueNAS host.
 The Compose files in this repository are source copies only.
 Do not edit a deployed stack from this repository.
 
-## Planned hosts
-
-One host is proposed but is not deployed.
-See [lab-storage-mac-01](docs/proposals/lab-storage-mac-01.md).
-
 ## Quickstart
 
 - Set up the laptop with [workstations/README.md](workstations/README.md).

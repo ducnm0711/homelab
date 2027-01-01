@@ -15,7 +15,6 @@ Superseded documents stay as historical records only.
 | [Media rules](architecture/media-rules.md) | Deployed | File naming, download cleanup, and subtitle rules |
 | [Management SSL](architecture/ssl.md) | Deployed | Tailscale certificate renewal for the TrueNAS web interface |
 | [SSO setup](architecture/sso.md) | Deployed | Authelia forward-auth and OIDC for Jellyfin and Portainer |
-| [lab-storage-mac-01](proposals/lab-storage-mac-01.md) | Planned | Planned cold storage host with SMB |
 | [Household finance stack (RFC-001)](proposals/rfc-001-agent-first-self-hosted-household-finance-stack.md) | Planned | Agent-first self-hosted household finance proposal |
 | [Architecture and standards](proposals/architecture-and-standards.md) | Superseded | Historical repository specification |
 
