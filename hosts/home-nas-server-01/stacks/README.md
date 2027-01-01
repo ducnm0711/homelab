@@ -480,42 +480,10 @@ Remove the `setup` user only after the Portainer SSO login works.
 
 The finance stack is in [08-finance](08-finance/).
 It runs Actual Budget and PocketBase (FIN-01, issue #44).
-Both services use timezone `Etc/GMT-7`.
-Both services restart with the `unless-stopped` policy.
-Neither service publishes a host port.
-
-Create the data directories on the NAS host:
-
-```bash
-mkdir -p /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase/pb_data
-chown -R 568:568 /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase
-```
-
-Deploy `08-finance` as a Portainer stack.
+See the [finance stack guide](08-finance/README.md) for the full installation steps.
+See the same guide for the `home-finance` service host name setup steps.
 Actual Budget serves at `https://home-finance.akita-beaufort.ts.net`.
-Confirm that the certificate for `home-finance` is valid before first use.
-The Tailscale node name is `home-media`.
-Add a `home-finance` CNAME to the tailnet DNS if the certificate resolver cannot issue for the new name.
-Actual Budget keeps its native login for now.
-Do not add the `authelia@docker` middleware yet.
-Authelia has no access rule or session cookie domain for `home-finance`.
-Add both items to the auth stack before you gate this route with Authelia.
-
 PocketBase has no Traefik route.
-Access the PocketBase admin UI from a container on the `proxy` network only.
-Add a temporary route only for a supervised setup session.
-Remove the temporary route after setup.
-
-Verify the health status of both containers after deployment:
-
-```bash
-docker inspect --format '{{.State.Health.Status}}' actual-budget
-docker inspect --format '{{.State.Health.Status}}' pocketbase
-```
-
-Each command must print `healthy`.
-Create the Actual Budget server password on first login.
-Create the PocketBase superuser on first login.
 
 ## Break-glass Portainer access
 
