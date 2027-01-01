@@ -34,6 +34,7 @@ services:
       # Forward-auth middleware, referenced elsewhere as authelia@docker
       - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/auth/api/authz/forward-auth"
       - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.authelia.forwardauth.maxResponseBodySize=1048576"
       - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Email,Remote-Name"
 
 networks:

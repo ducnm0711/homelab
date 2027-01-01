@@ -56,3 +56,9 @@ The pre-push hook blocks branches that start with `local`.
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Image updates
+
+Renovate checks image tags in the NAS stack Compose files.
+Install the Renovate GitHub App on this repository to open update pull requests.
+Review and merge each update before you redeploy the source copies.

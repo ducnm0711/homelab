@@ -173,7 +173,7 @@ Generate the session secret, the storage key, and the OIDC HMAC secret:
 ```bash
 openssl rand -hex 32 > /mnt/fast/app/authelia/secrets/session_secret
 openssl rand -hex 32 > /mnt/fast/app/authelia/secrets/storage_key
-openssl rand -hex 32 > /mnt/fast/app/authelia/secrets/hmac_secret
+openssl rand -hex 32 > /mnt/fast/app/authelia/secrets/oidc_hmac
 ```
 
 Set the owner to UID/GID 568 and restrict the secret files:
@@ -183,7 +183,7 @@ chown -R 568:568 /mnt/fast/app/authelia
 chmod 600 /mnt/fast/app/authelia/secrets/*
 ```
 
-The `configuration.yml` file reads the HMAC secret from `secrets/hmac_secret`.
+The Compose file reads the HMAC secret from `secrets/oidc_hmac` through the `AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE` environment variable.
 The `configuration.yml` file uses the `secret` template function.
 The Authelia service must set this environment variable:
 
@@ -229,6 +229,8 @@ For each protected request, Authelia sends these headers to the application:
 
 Authelia is the single sign-on gate at Traefik.
 An application joins single sign-on when its Traefik router uses `authelia@docker`.
+The [SSO setup document](../../../docs/architecture/sso.md) is the canonical SSO reference.
+This section gives the rollout order for a first deployment.
 The forward-auth middleware redirects an unauthenticated request to `/auth`.
 After login, Authelia sends the user headers to the application.
 
@@ -242,7 +244,7 @@ After login, Authelia sends the user headers to the application.
 | Jellyfin | `/jellyfin` | Basic auth | SSO Authentication plugin | Authelia via SSO Authentication |
 | Prowlarr | LAN only | Native LAN login | Native LAN login | Native |
 | qBittorrent | `/qbittorrent` | Native LAN login during setup | Authelia | Native |
-| Portainer | `/portainer/` | Basic auth | `[TO-DO]` SSO | Native until SSO |
+| Portainer | `/portainer/` | Basic auth | Authelia via OAuth | Authelia via OAuth |
 
 Switch one route at a time.
 Use this order:
@@ -329,11 +331,12 @@ Do not add the `authelia@docker` middleware to the API router.
 ## 8. SSO for Jellyfin
 
 Jellyfin uses the SSO Authentication plugin from the [K0lin repository](https://github.com/K0lin/jellyfin-plugin-sso).
-The plugin version is `5.1.1`.
+The plugin catalog version is `5.1.1`.
+The installed plugin page shows status Active, version `5.1.1.0`, and developer `k0lin`.
 Plugin version 5.1 and later requires Jellyfin 12.0 or later.
-The media stack runs Jellyfin 12.3.
+The media stack runs Jellyfin 12.4.
 The 9p4 manifest currently serves version `4.0.0.4` for Jellyfin 10.11.
-Do not use the 9p4 manifest with Jellyfin 12.3.
+Do not use the 9p4 manifest with Jellyfin 12.4.
 Keep the `setup` basic auth gate until the SSO login works.
 
 ### Prepare the Authelia OIDC client
@@ -382,8 +385,9 @@ curl -fsS https://home-media.akita-beaufort.ts.net/auth/.well-known/openid-confi
 
 4. Open `Plugins > Catalog`.
 5. Install `SSO Authentication` version `5.1.1`.
-6. Restart Jellyfin.
-7. Confirm that `/mnt/fast/app/jellyfin/plugins/SSO-Auth` is owned by UID/GID 568.
+6. Confirm that the plugin list shows status Active, version `5.1.1.0`, and developer `k0lin`.
+7. Restart Jellyfin.
+8. Confirm that `/mnt/fast/app/jellyfin/plugins/SSO-Auth` is owned by UID/GID 568.
 
 ### Configure the Authelia provider
 
@@ -469,11 +473,13 @@ Remove the `setup` user only after Jellyfin and Portainer both use SSO.
 - Jellyfin cannot reach Authelia: Check the DNS alias or the `extra_hosts` entry.
 - Login loop: Check the `/jellyfin` bypass rule and remove any forward-auth middleware from the Jellyfin router.
 
-## 9. [TO-DO] SSO for Portainer
+## 9. SSO for Portainer
 
-Portainer keeps the `setup` basic auth gate until SSO is ready.
-Portainer needs an Authelia OIDC client.
-Add the client to the Authelia identity provider configuration.
+The Authelia OIDC client for Portainer is in `02-auth-stack/configuration.yml`.
+The client ID is `portainer`.
+The client secret file is `/mnt/fast/app/authelia/secrets/portainer_client_secret`.
+Portainer keeps the `setup` basic auth gate until the OAuth login works.
+Follow the Portainer section in the [SSO setup document](../../../docs/architecture/sso.md).
 Remove the `setup` user only after the Portainer SSO login works.
 
 ## 10. Install the finance stack

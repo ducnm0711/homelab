@@ -3,7 +3,7 @@ version: "3.8"
 services:
   # --- TIER 00: GATEWAY & ROUTING ---
   00-traefik:
-    image: traefik:v3.8.0
+    image: traefik:v3.8.3
     container_name: 00-traefik
     hostname: home-media
     restart: unless-stopped
@@ -59,7 +59,7 @@ services:
 
   # --- TIER 02: DASHBOARD ---
   02-homepage:
-    image: ghcr.io/gethomepage/homepage:v2.9.1
+    image: ghcr.io/gethomepage/homepage:v2.11.0
     container_name: 02-homepage
     restart: unless-stopped
     entrypoint:
