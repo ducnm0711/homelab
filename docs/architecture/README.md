@@ -31,6 +31,8 @@ The application host name is `home-media.akita-beaufort.ts.net`.
 Traefik routes each application by path on that host name.
 Authelia protects most routes as a forward-auth gate.
 Jellyfin uses the SSO Authentication plugin for sign-in.
+Portainer uses Authelia as a custom OAuth provider.
+See [SSO setup](sso.md) for the mechanism table and the setup steps.
 
 ```text
 Remote client
@@ -116,5 +118,6 @@ See [Media stack](media-stack.md) for that list.
 - [Media stack](media-stack.md)
 - [Media rules](media-rules.md)
 - [Management SSL](ssl.md)
+- [SSO setup](sso.md)
 - [Document index](../README.md)
 - [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md)
