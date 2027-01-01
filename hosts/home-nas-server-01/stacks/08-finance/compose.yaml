@@ -40,7 +40,7 @@ services:
       # auth stack gains a home-finance cookie domain. See the stacks README.
 
   pocketbase:
-    image: ghcr.io/muchobien/pocketbase:0.40.6   # pin to the verified release tag
+    image: ghcr.io/muchobien/pocketbase:0.44.0   # pin to the verified release tag
     container_name: pocketbase
     restart: unless-stopped
     user: "568:568"
