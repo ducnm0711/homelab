@@ -40,14 +40,28 @@ Do not edit a deployed stack from this repository.
 
 ## Documentation site
 
-Build the MkDocs site from the `docs/` folder.
-Install the documentation dependencies first.
+Run MkDocs in Docker.
+Run each command from the repository root.
+The command mounts the repository root at `/docs` in the container.
+The image tag matches the version in `requirements-docs.txt`.
+
+Serve the site locally.
 
 ```bash
-python3 -m pip install -r requirements-docs.txt
-mkdocs serve
-mkdocs build --strict
+docker run --rm -it -p 8000:8000 -v "$PWD:/docs" squidfunk/mkdocs-material:9.8.3 serve --dev-addr=0.0.0.0:8000
 ```
+
+Open `http://localhost:8000` in a browser.
+Stop the server with `Ctrl+C`.
+
+Build the static site.
+
+```bash
+docker run --rm -v "$PWD:/docs" squidfunk/mkdocs-material:9.8.3 build --strict
+```
+
+The build writes the site to the `site/` folder.
+The `site/` folder is in `.gitignore`.
 
 ## Rules
 
