@@ -6,7 +6,7 @@ This directory holds TrueNAS SCALE design notes and deployment files.
 
 Design documents live in [`docs/architecture/`](../../docs/architecture/).
 
-- [System architecture](../../docs/architecture/README.md)
+- [System architecture](../../docs/architecture/index.md)
 - [Network](../../docs/architecture/network.md)
 - [Storage pools](../../docs/architecture/storage.md)
 - [Media stack](../../docs/architecture/media-stack.md)

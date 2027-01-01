@@ -1,0 +1,50 @@
+site_name: Homelab
+site_description: Deployed homelab architecture, proposals, and archived designs.
+repo_name: ducnm0711/homelab
+repo_url: https://github.com/ducnm0711/homelab
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Architecture:
+      - Overview: architecture/index.md
+      - Network: architecture/network.md
+      - Storage: architecture/storage.md
+      - Access and identity:
+          - Management SSL: architecture/ssl.md
+          - SSO setup: architecture/sso.md
+      - Media:
+          - Media stack: architecture/media-stack.md
+          - Media rules: architecture/media-rules.md
+  - Proposals:
+      - RFC-001 Household finance stack: proposals/rfc-001-household-finance-stack.md
+  - Archive:
+      - Architecture and standards: archive/architecture-and-standards.md
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    absolute_links: warn
+    unrecognized_links: warn

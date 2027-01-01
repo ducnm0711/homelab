@@ -4,7 +4,7 @@ This document describes the single sign-on design for the applications on `home-
 Authelia is the identity provider for all applications.
 Traefik is the entry point for all tailnet application routes.
 The application host name is `home-media.akita-beaufort.ts.net`.
-The [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md) gives the stack deployment steps.
+The [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md) gives the stack deployment steps.
 This document is the canonical reference for the SSO configuration.
 
 ## Design
@@ -47,7 +47,7 @@ Do not remove the `setup` user until Jellyfin and Portainer SSO both work.
 
 ## Authelia setup
 
-The auth stack is in [`02-auth-stack`](../../hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml).
+The auth stack is in [`02-auth-stack`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml).
 Authelia serves the portal at `/auth`.
 Authelia listens on `tcp://:9091/auth` in the container.
 Traefik forwards `/auth` requests to the Authelia service on the `proxy` network.
@@ -508,7 +508,7 @@ Remove the `setup` user only after Jellyfin and Portainer SSO both pass the test
 
 ## Related documents
 
-- [System architecture](README.md)
+- [System architecture](index.md)
 - [Media stack](media-stack.md)
-- [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md)
-- [Document index](../README.md)
+- [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md)
+- [Document index](../index.md)

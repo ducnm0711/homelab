@@ -3,7 +3,7 @@
 This document describes the deployed underlay network.
 The underlay covers the edge, the VLANs, the addressing, and the firewall.
 This file is the source of truth for the deployed state.
-The file [`network-config-draft.sh`](../../scripts/network-config-draft.sh) is a read-only reference.
+The file [`network-config-draft.sh`](https://github.com/ducnm0711/homelab/blob/main/scripts/network-config-draft.sh) is a read-only reference.
 The script configures OpenWrt 25.12.6 on an SDMC NR3053 router.
 The script may lag live changes.
 Trust the live router configuration when records disagree.
@@ -22,7 +22,7 @@ Update this document after each network change.
 - The NR3053 connects to LAN port 2 on the Viettel ONT.
 - No inbound port forwarding exposes homelab applications.
 - Tailscale and Traefik provide application access.
-- See [System architecture](README.md) for the application topology.
+- See [System architecture](index.md) for the application topology.
 
 ## Topology
 
@@ -124,6 +124,6 @@ The live router configuration is the final reference for the exact forwarding ru
 
 ## Related documents
 
-- [System architecture](README.md)
+- [System architecture](index.md)
 - [Storage pools](storage.md)
-- [`network-config-draft.sh`](../../scripts/network-config-draft.sh)
+- [`network-config-draft.sh`](https://github.com/ducnm0711/homelab/blob/main/scripts/network-config-draft.sh)

@@ -10,7 +10,7 @@ Each top-level folder is a first-class domain with its own lifecycle and tooling
 | `hosts/` | Persistent bare-metal servers and NAS hosts. | [hosts/README.md](hosts/README.md) |
 | `clusters/` | On-demand Kubernetes labs and manifests. | [clusters/README.md](clusters/README.md) |
 | `workstations/` | macOS laptop provisioning and editor settings. | [workstations/README.md](workstations/README.md) |
-| `docs/` | Architecture notes and design proposals. | [docs/README.md](docs/README.md) |
+| `docs/` | Architecture notes and design proposals. | [docs/index.md](docs/index.md) |
 | `scripts/` | Shared host automation. | [scripts/renew-tailscale-cert.sh](scripts/renew-tailscale-cert.sh) |
 
 ## Active host inventory
@@ -37,6 +37,17 @@ Do not edit a deployed stack from this repository.
 - Set up the laptop with [workstations/README.md](workstations/README.md).
 - Start the Kubernetes lab with [clusters/README.md](clusters/README.md).
 - Deploy or recover the NAS stacks with [hosts/home-nas-server-01/stacks/README.md](hosts/home-nas-server-01/stacks/README.md).
+
+## Documentation site
+
+Build the MkDocs site from the `docs/` folder.
+Install the documentation dependencies first.
+
+```bash
+python3 -m pip install -r requirements-docs.txt
+mkdocs serve
+mkdocs build --strict
+```
 
 ## Rules
 
