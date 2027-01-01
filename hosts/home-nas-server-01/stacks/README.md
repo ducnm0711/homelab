@@ -482,6 +482,15 @@ Portainer keeps the `setup` basic auth gate until the OAuth login works.
 Follow the Portainer section in the [SSO setup document](../../../docs/architecture/sso.md).
 Remove the `setup` user only after the Portainer SSO login works.
 
+## 10. Install the finance stack
+
+The finance stack is in [08-finance](08-finance/).
+It runs Actual Budget and PocketBase (FIN-01, issue #44).
+See the [finance stack guide](08-finance/README.md) for the full installation steps.
+See the same guide for the `home-finance` service host name setup steps.
+Actual Budget serves at `https://home-finance.akita-beaufort.ts.net`.
+PocketBase has no Traefik route.
+
 ## Break-glass Portainer access
 
 Use this procedure when the Tailscale route or Traefik is not available.

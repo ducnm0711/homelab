@@ -1,0 +1,70 @@
+# Finance stack (FIN-01, issue #44). Deploy as a Portainer stack.
+# Actual Budget is served on its own Tailscale hostname.
+# PocketBase stays internal to the proxy network. It has no Traefik route.
+
+x-common-env: &common-env
+  TZ: Etc/GMT-7
+
+services:
+  actual-budget:
+    image: actualbudget/actual-server:26.12.0   # pin to the verified upstream release tag
+    container_name: actual-budget
+    restart: unless-stopped
+    user: "568:568"
+    environment:
+      <<: *common-env
+    volumes:
+      - /mnt/fast/app/actual-budget:/data
+    networks:
+      proxy:
+        aliases:
+          - actual-budget
+    expose:
+      - "5006"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5006/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.actual-budget.rule=Host(`home-finance.akita-beaufort.ts.net`)"
+      - "traefik.http.routers.actual-budget.entrypoints=websecure"
+      - "traefik.http.routers.actual-budget.tls=true"
+      - "traefik.http.routers.actual-budget.tls.certresolver=tailscale"
+      - "traefik.http.services.actual-budget.loadbalancer.server.port=5006"
+      # No authelia@docker middleware yet. Authelia has no access rule or session
+      # cookie domain for home-finance. Actual keeps its native login until the
+      # auth stack gains a home-finance cookie domain. See the stacks README.
+
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:0.40.6   # pin to the verified release tag
+    container_name: pocketbase
+    restart: unless-stopped
+    user: "568:568"
+    environment:
+      <<: *common-env
+    volumes:
+      - /mnt/fast/app/pocketbase/pb_data:/pb_data
+    networks:
+      proxy:
+        aliases:
+          - pocketbase
+    expose:
+      - "8090"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8090/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Intentionally no Traefik labels. The admin UI stays off the network edge.
+    # Reach it from another container on the proxy network, or temporarily add
+    # a route only for a supervised setup session and remove it afterwards.
+
+networks:
+  proxy:
+    name: proxy
+    external: true

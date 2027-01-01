@@ -29,6 +29,11 @@ The sidecar uses `network_mode: "service:00-traefik"`.
 The shared network stack exposes Traefik on the tailnet.
 The application host name is `home-media.akita-beaufort.ts.net`.
 Traefik routes each application by path on that host name.
+The same sidecar node also hosts one Tailscale service.
+The service name is `svc:home-finance`.
+The service host name is `home-finance.akita-beaufort.ts.net`.
+The sidecar device carries the tag `tag:homelab`.
+Traefik serves Actual Budget at the root of the service host name.
 Authelia protects most routes as a forward-auth gate.
 Jellyfin uses the SSO Authentication plugin for sign-in.
 Portainer uses Authelia as a custom OAuth provider.
@@ -52,6 +57,7 @@ Tailscale network
                                                    +-- /bazarr     Bazarr
                                                    +-- /qbittorrent qBittorrent
                                                    +-- /portainer/ Portainer
+                                                   +-- home-finance  Actual Budget (service host name)
 ```
 
 ## Layers
@@ -63,6 +69,13 @@ Tailscale network
 
 A failure in the Docker runtime does not affect the management path.
 The TrueNAS web interface stays available on the management path.
+Keep two Tailscale nodes by design.
+The native app node is the management path.
+The sidecar node is the application path.
+Do not merge the paths into one node.
+A merged node makes remote management depend on the Docker runtime.
+A merged node also needs the `home-nas-server-01` name.
+The native node owns that name.
 
 ## Stacks
 
@@ -71,6 +84,7 @@ The TrueNAS web interface stays available on the management path.
 | `00-vpn-stack` | Traefik, Tailscale sidecar, and Homepage | [`00-vpn-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/00-vpn-stack/compose.yaml) |
 | `01-media-stack` | Jellyfin, Radarr, Sonarr, Bazarr, Prowlarr, qBittorrent, and Byparr | [Media stack](media-stack.md) |
 | `02-auth-stack` | Authelia forward authentication and OIDC | [`02-auth-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml) |
+| `08-finance` | Actual Budget and PocketBase | [`08-finance/compose.yaml`](../../hosts/home-nas-server-01/stacks/08-finance/compose.yaml) |
 | Portainer custom app | Portainer CE for stack management | [`portainer.yaml`](../../hosts/home-nas-server-01/stacks/portainer.yaml) |
 
 The VPN stack defines the external Docker network `proxy`.
