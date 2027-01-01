@@ -5,7 +5,7 @@ The stack runs Docker Compose through Portainer on TrueNAS SCALE.
 Traefik and Tailscale provide HTTPS routes for the user applications.
 An Alpine init service repairs Jellyfin cache ownership before Jellyfin starts.
 Naming, cleanup, and subtitle rules are in [Media rules](media-rules.md).
-The deployment steps are in the [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md).
+The deployment steps are in the [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md).
 
 ## Services
 
@@ -20,7 +20,7 @@ The deployment steps are in the [TrueNAS deployment guide](../../hosts/home-nas-
 | `04-bazarr` | `lscr.io/linuxserver/bazarr:1.6.2` | Subtitle automation | Tailnet `/bazarr`, host port 6767 |
 | `04-jellyfin` | `jellyfin/jellyfin:12.3` | Media server | Tailnet `/jellyfin`, host port 8096 |
 
-Traefik runs in the separate [`00-vpn-stack`](../../hosts/home-nas-server-01/stacks/00-vpn-stack).
+Traefik runs in the separate [`00-vpn-stack`](https://github.com/ducnm0711/homelab/tree/main/hosts/home-nas-server-01/stacks/00-vpn-stack).
 The media stack joins the external `proxy` network from that stack.
 Authelia protects the Traefik routes for Radarr, Sonarr, Bazarr, and qBittorrent.
 Jellyfin uses the SSO Authentication plugin instead of the Authelia router middleware.
@@ -118,11 +118,11 @@ Create the host directories before the first deployment.
 - Media server: Jellyfin `12.3`.
 - Proxy host: `home-media.akita-beaufort.ts.net`.
 - Proxy: Traefik `v3.8.0` with Tailscale TLS certificates.
-- Compose file: [`01-media-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/01-media-stack/compose.yaml).
+- Compose file: [`01-media-stack/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/01-media-stack/compose.yaml).
 
 ## Related documents
 
 - [Media rules](media-rules.md)
 - [Storage pools](storage.md)
-- [System architecture](README.md)
-- [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md)
+- [System architecture](index.md)
+- [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md)

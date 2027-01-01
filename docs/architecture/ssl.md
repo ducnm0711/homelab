@@ -5,7 +5,7 @@ The `renew-tailscale-cert.sh` script renews the certificate and binds it to the 
 
 ## Script
 
-The script is in [../../scripts/renew-tailscale-cert.sh](../../scripts/renew-tailscale-cert.sh).
+The script is in [`scripts/renew-tailscale-cert.sh`](https://github.com/ducnm0711/homelab/blob/main/scripts/renew-tailscale-cert.sh).
 
 ## Run
 
@@ -36,4 +36,4 @@ Traefik logs `Unable to fetch certificate` with the error `unexpected output: no
 A service host must carry a tag before it can advertise a service.
 The sidecar device carries the tag `tag:homelab`.
 Traefik renews each managed certificate before the certificate expires.
-See the finance stack section in the [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md) for the service setup steps.
+See the finance stack section in the [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md) for the service setup steps.

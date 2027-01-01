@@ -10,7 +10,7 @@ Each top-level folder is a first-class domain with its own lifecycle and tooling
 | `hosts/` | Persistent bare-metal servers and NAS hosts. | [hosts/README.md](hosts/README.md) |
 | `clusters/` | On-demand Kubernetes labs and manifests. | [clusters/README.md](clusters/README.md) |
 | `workstations/` | macOS laptop provisioning and editor settings. | [workstations/README.md](workstations/README.md) |
-| `docs/` | Architecture notes and design proposals. | [docs/README.md](docs/README.md) |
+| `docs/` | Architecture notes and design proposals. | [docs/index.md](docs/index.md) |
 | `scripts/` | Shared host automation. | [scripts/renew-tailscale-cert.sh](scripts/renew-tailscale-cert.sh) |
 
 ## Active host inventory
@@ -32,16 +32,36 @@ Portainer manages all stacks on the TrueNAS host.
 The Compose files in this repository are source copies only.
 Do not edit a deployed stack from this repository.
 
-## Planned hosts
-
-One host is proposed but is not deployed.
-See [lab-storage-mac-01](docs/proposals/lab-storage-mac-01.md).
-
 ## Quickstart
 
 - Set up the laptop with [workstations/README.md](workstations/README.md).
 - Start the Kubernetes lab with [clusters/README.md](clusters/README.md).
 - Deploy or recover the NAS stacks with [hosts/home-nas-server-01/stacks/README.md](hosts/home-nas-server-01/stacks/README.md).
+
+## Documentation site
+
+Run MkDocs in Docker.
+Run each command from the repository root.
+The command mounts the repository root at `/docs` in the container.
+The image tag matches the version in `requirements-docs.txt`.
+
+Serve the site locally.
+
+```bash
+docker run --rm -it -p 8000:8000 -v "$PWD:/docs" squidfunk/mkdocs-material:9.8.3 serve --dev-addr=0.0.0.0:8000
+```
+
+Open `http://localhost:8000` in a browser.
+Stop the server with `Ctrl+C`.
+
+Build the static site.
+
+```bash
+docker run --rm -v "$PWD:/docs" squidfunk/mkdocs-material:9.8.3 build --strict
+```
+
+The build writes the site to the `site/` folder.
+The `site/` folder is in `.gitignore`.
 
 ## Rules
 

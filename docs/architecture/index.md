@@ -5,7 +5,7 @@ The host `home-nas-server-01` runs TrueNAS SCALE.
 Portainer manages the Docker Compose stacks on the host.
 The Compose files in this repository are source copies only.
 Do not edit a deployed stack from this repository.
-The [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md) gives the deployment steps.
+The [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md) gives the deployment steps.
 
 ## Access design
 
@@ -81,11 +81,11 @@ The native node owns that name.
 
 | Stack | Contents | Reference |
 | --- | --- | --- |
-| `00-vpn-stack` | Traefik, Tailscale sidecar, and Homepage | [`00-vpn-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/00-vpn-stack/compose.yaml) |
+| `00-vpn-stack` | Traefik, Tailscale sidecar, and Homepage | [`00-vpn-stack/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/00-vpn-stack/compose.yaml) |
 | `01-media-stack` | Jellyfin, Radarr, Sonarr, Bazarr, Prowlarr, qBittorrent, and Byparr | [Media stack](media-stack.md) |
-| `02-auth-stack` | Authelia forward authentication and OIDC | [`02-auth-stack/compose.yaml`](../../hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml) |
-| `08-finance` | Actual Budget and PocketBase | [`08-finance/compose.yaml`](../../hosts/home-nas-server-01/stacks/08-finance/compose.yaml) |
-| Portainer custom app | Portainer CE for stack management | [`portainer.yaml`](../../hosts/home-nas-server-01/stacks/portainer.yaml) |
+| `02-auth-stack` | Authelia forward authentication and OIDC | [`02-auth-stack/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml) |
+| `08-finance` | Actual Budget and PocketBase | [`08-finance/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/08-finance/compose.yaml) |
+| Portainer custom app | Portainer CE for stack management | [`portainer.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/portainer.yaml) |
 
 The VPN stack defines the external Docker network `proxy`.
 Traefik uses Docker labels on the `proxy` network.
@@ -133,5 +133,5 @@ See [Media stack](media-stack.md) for that list.
 - [Media rules](media-rules.md)
 - [Management SSL](ssl.md)
 - [SSO setup](sso.md)
-- [Document index](../README.md)
-- [TrueNAS deployment guide](../../hosts/home-nas-server-01/stacks/README.md)
+- [Document index](../index.md)
+- [TrueNAS deployment guide](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/README.md)
