@@ -485,11 +485,26 @@ Remove the `setup` user only after the Portainer SSO login works.
 ## 10. Install the finance stack
 
 The finance stack is in [08-finance](08-finance/).
-It runs Actual Budget and PocketBase (FIN-01, issue #44).
+It runs Actual Budget, PocketBase, and `actual-mcp` (FIN-01, issue #44).
 See the [finance stack guide](08-finance/README.md) for the full installation steps.
 See the same guide for the `home-finance` service host name setup steps.
 Actual Budget serves at `https://home-finance.akita-beaufort.ts.net`.
 PocketBase has no Traefik route.
+`actual-mcp` has no Traefik route and publishes no host port.
+Only containers on the `proxy` network can connect to `actual-mcp`.
+
+## 11. Install the agents stack
+
+The agents stack is in [06-agents](06-agents/).
+It runs `9router`, `speaches`, and `hermes`.
+No service has a Traefik route.
+No service publishes a host port after the setup session.
+Deploy the finance stack before the agents stack.
+See the [agents stack guide](06-agents/README.md) for the full installation steps.
+See the same guide for the temporary 9router dashboard setup steps.
+The guide uses a two-phase deployment.
+Phase 1 sets up the 9router dashboard through an SSH tunnel.
+Phase 2 preloads the Whisper model and starts the Hermes gateway.
 
 ## Break-glass Portainer access
 

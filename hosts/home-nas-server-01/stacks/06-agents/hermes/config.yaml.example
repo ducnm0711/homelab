@@ -1,0 +1,23 @@
+# Copy this file to /mnt/fast/app/hermes/data/config.yaml on the NAS host.
+# Hermes migrates and rewrites this file. Keep the copy on the NAS host as the live file.
+# Replace the model default with a model ID from the 9router dashboard in phase 2.
+model:
+  default: "change-me-model-id-from-9router-dashboard"
+  provider: "custom"
+  base_url: "http://9router:20128/v1"
+  api_key: "${ROUTER_API_KEY}"
+
+stt:
+  enabled: true
+  provider: "openai"
+  openai:
+    model: "Systran/faster-whisper-medium"
+    timeout: 600
+    max_retries: 1
+
+mcp_servers:
+  actual:
+    url: "http://actual-mcp:3000/mcp"
+    headers:
+      Authorization: "Bearer ${ACTUAL_MCP_BEARER_TOKEN}"
+    timeout: 120

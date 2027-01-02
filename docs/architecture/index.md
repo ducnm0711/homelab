@@ -84,7 +84,8 @@ The native node owns that name.
 | `00-vpn-stack` | Traefik, Tailscale sidecar, and Homepage | [`00-vpn-stack/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/00-vpn-stack/compose.yaml) |
 | `01-media-stack` | Jellyfin, Radarr, Sonarr, Bazarr, Prowlarr, qBittorrent, and Byparr | [Media stack](media-stack.md) |
 | `02-auth-stack` | Authelia forward authentication and OIDC | [`02-auth-stack/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/02-auth-stack/compose.yaml) |
-| `08-finance` | Actual Budget and PocketBase | [`08-finance/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/08-finance/compose.yaml) |
+| `06-agents` | 9router, Speaches, and Hermes Agent | [`06-agents/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/06-agents/compose.yaml) |
+| `08-finance` | Actual Budget, PocketBase, and `actual-mcp` | [`08-finance/compose.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/08-finance/compose.yaml) |
 | Portainer custom app | Portainer CE for stack management | [`portainer.yaml`](https://github.com/ducnm0711/homelab/blob/main/hosts/home-nas-server-01/stacks/portainer.yaml) |
 
 The VPN stack defines the external Docker network `proxy`.

@@ -1,0 +1,107 @@
+# Agents stack. Deploy as a Portainer stack.
+# All services stay internal to the proxy network.
+# No service publishes a host port. No service has a Traefik route.
+# Telegram ingress uses outbound long polling with a user allowlist.
+# Deploy the 08-finance stack before this stack.
+# The hermes service connects to actual-mcp in the finance stack.
+
+x-common-env: &common-env
+  TZ: Etc/GMT-7
+
+services:
+  9router:
+    image: decolua/9router:0.6.13   # pin to the verified upstream release tag
+    container_name: 9router
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATA_DIR: /app/data
+      PORT: "20128"
+      HOSTNAME: "0.0.0.0"
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in the .env file}
+      INITIAL_PASSWORD: ${INITIAL_PASSWORD:?set INITIAL_PASSWORD in the .env file}
+    volumes:
+      - /mnt/fast/app/9router/data:/app/data
+    networks:
+      proxy:
+        aliases:
+          - 9router
+    expose:
+      - "20128"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    # Intentionally no Traefik labels and no host port.
+    # Add a temporary 127.0.0.1 host bind only for the supervised setup session.
+    # See the agents stack guide. Remove the bind after setup.
+
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu   # pin to the verified CPU release tag
+    container_name: speaches
+    restart: unless-stopped
+    # UID exception candidate. The image user is ubuntu (UID 1000).
+    # The HF_HOME override below points the model cache at the bind mount.
+    # Verify on first deploy. If writes fail, remove the user line and
+    # chown the hf-cache directory to the image user instead.
+    # user: "568:568"
+    environment:
+      <<: *common-env
+      HF_HOME: /cache/huggingface
+      WHISPER__INFERENCE_DEVICE: cpu
+      WHISPER__COMPUTE_TYPE: int8
+      WHISPER__CPU_THREADS: "4"
+    volumes:
+      - /mnt/fast/app/speaches/hf-cache:/cache/huggingface
+    networks:
+      proxy:
+        aliases:
+          - speaches
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  hermes:
+    image: nousresearch/hermes-agent:v1.1.3   # pin to the verified upstream release tag
+    container_name: hermes
+    restart: unless-stopped
+    # Do not set a Docker user. The s6 stage2 hook remaps the internal
+    # hermes user to HERMES_UID and HERMES_GID.
+    command: ["gateway", "run"]
+    environment:
+      <<: *common-env
+      HERMES_UID: "568"
+      HERMES_GID: "568"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in the .env file}
+      TELEGRAM_ALLOWED_USERS: ${ALLOWED_USER_IDS:?set ALLOWED_USER_IDS in the .env file}
+      ROUTER_API_KEY: ${ROUTER_API_KEY:?set ROUTER_API_KEY in the .env file}
+      ACTUAL_MCP_BEARER_TOKEN: ${ACTUAL_MCP_BEARER_TOKEN:?set ACTUAL_MCP_BEARER_TOKEN in the .env file}
+      STT_OPENAI_BASE_URL: http://speaches:8000/v1
+      VOICE_TOOLS_OPENAI_KEY: unused-speaches-needs-no-auth
+    volumes:
+      - /mnt/fast/app/hermes/data:/opt/data
+    depends_on:
+      9router:
+        condition: service_healthy
+      speaches:
+        condition: service_healthy
+    networks:
+      proxy:
+        aliases:
+          - hermes
+    # Intentionally no healthcheck. The upstream image has no health endpoint.
+    # Verify the service from the logs and from a Telegram message.
+    # Intentionally no Traefik labels and no host port.
+    # The Telegram gateway uses outbound long polling only.
+
+networks:
+  proxy:
+    name: proxy
+    external: true

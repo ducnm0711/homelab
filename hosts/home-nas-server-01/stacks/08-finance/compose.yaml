@@ -1,13 +1,14 @@
 # Finance stack (FIN-01, issue #44). Deploy as a Portainer stack.
 # Actual Budget is served on its own Tailscale hostname.
 # PocketBase stays internal to the proxy network. It has no Traefik route.
+# actual-mcp stays internal to the proxy network. It has no Traefik route.
 
 x-common-env: &common-env
   TZ: Etc/GMT-7
 
 services:
   actual-budget:
-    image: actualbudget/actual-server:26.12.0   # pin to the verified upstream release tag
+    image: actualbudget/actual-server:27.1.0   # pin to the verified upstream release tag
     container_name: actual-budget
     restart: unless-stopped
     user: "568:568"
@@ -63,6 +64,40 @@ services:
     # Intentionally no Traefik labels. The admin UI stays off the network edge.
     # Reach it from another container on the proxy network, or temporarily add
     # a route only for a supervised setup session and remove it afterwards.
+
+  actual-mcp:
+    image: sstefanov/actual-mcp:v1.16.1   # pin to the verified upstream release tag
+    container_name: actual-mcp
+    restart: unless-stopped
+    user: "568:568"
+    # Write mode is enabled deliberately. Remove --enable-write for read-only mode.
+    # --enable-bearer is required for other containers on the proxy network.
+    # Without it, the server binds to 127.0.0.1 in the container only.
+    command: ["--sse", "--enable-bearer", "--enable-write"]
+    environment:
+      <<: *common-env
+      ACTUAL_SERVER_URL: http://actual-budget:5006
+      ACTUAL_DATA_DIR: /data
+      ACTUAL_PASSWORD: ${ACTUAL_PASSWORD:?set ACTUAL_PASSWORD in the .env file}
+      ACTUAL_BUDGET_SYNC_ID: ${ACTUAL_BUDGET_SYNC_ID:?set ACTUAL_BUDGET_SYNC_ID in the .env file}
+      BEARER_TOKEN: ${BEARER_TOKEN:?set BEARER_TOKEN in the .env file}
+      ACTUAL_SYNC_TTL_MS: "60000"
+    volumes:
+      - /mnt/fast/app/actual-mcp:/data
+    networks:
+      proxy:
+        aliases:
+          - actual-mcp
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # Intentionally no Traefik labels and no host port.
+    # Only containers on the proxy network can connect to actual-mcp:3000.
 
 networks:
   proxy:
