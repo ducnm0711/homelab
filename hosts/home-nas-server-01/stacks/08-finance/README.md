@@ -1,20 +1,57 @@
 # Finance stack
 
-This stack runs Actual Budget and PocketBase.
+This stack runs Actual Budget, PocketBase, and `actual-mcp`.
 Issue FIN-01 (#44) tracks this stack.
-Both services use timezone `Etc/GMT-7`.
-Both services restart with the `unless-stopped` policy.
-Neither service publishes a host port.
+All services use timezone `Etc/GMT-7`.
+All services restart with the `unless-stopped` policy.
+No service publishes a host port.
 Actual Budget serves at `https://home-finance.akita-beaufort.ts.net`.
+The `actual-mcp` service has no Traefik route.
+Only containers on the `proxy` network can connect to `actual-mcp` on port `3000`.
 
 ## Install the stack
 
 Create the data directories on the NAS host:
 
 ```bash
-mkdir -p /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase/pb_data
-chown -R 568:568 /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase
+mkdir -p /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase/pb_data /mnt/fast/app/actual-mcp
+chown -R 568:568 /mnt/fast/app/actual-budget /mnt/fast/app/pocketbase /mnt/fast/app/actual-mcp
 ```
+
+## Configure `actual-mcp`
+
+The `actual-mcp` service uses the upstream image `sstefanov/actual-mcp`.
+The image provides Model Context Protocol tools for Actual Budget.
+The service connects to Actual Budget at `http://actual-budget:5006`.
+The service uses a local data directory for the synced budget copy.
+Do not share the Actual Budget data directory with `actual-mcp`.
+The service runs with write tools enabled.
+The Compose file sets the `--enable-write` flag by operator choice.
+Remove the flag and redeploy the finance stack for read-only mode.
+
+Create the `.env` file on the NAS host before deployment:
+
+```bash
+cp .env.example .env
+chmod 600 .env
+```
+
+Set each value in the `.env` file:
+
+- Set `ACTUAL_PASSWORD` to the Actual Budget server password.
+- Set `ACTUAL_BUDGET_SYNC_ID` to the household budget sync ID.
+- Set `BEARER_TOKEN` to a generated random value.
+
+Generate the bearer token with this command:
+
+```bash
+openssl rand -hex 32
+```
+
+Copy the budget sync ID from the Actual Budget file settings.
+If you do not set the sync ID, the server uses the first budget.
+Do not commit the `.env` file to the repository.
+If Portainer does not resolve the `.env` file, set the same values in the Portainer stack environment settings.
 
 Deploy `08-finance` as a Portainer stack.
 
@@ -112,6 +149,11 @@ Single sign-on for Actual Budget uses OpenID Connect.
 Issue #54 tracks the Authelia OIDC client and multi-user setup.
 Issue #54 is a sub-issue of FIN-01 (#44).
 
+The `actual-mcp` service signs in to Actual Budget with the server password.
+The service sends the password to `http://actual-budget:5006` only.
+If issue #54 enforces OpenID login, replace the password with a session token.
+The session token expires after the period that you set on the Actual Budget server.
+
 PocketBase has no Traefik route.
 Access the PocketBase admin UI from a container on the `proxy` network only.
 Add a temporary route only for a supervised setup session.
@@ -120,11 +162,34 @@ Create the PocketBase superuser on first login.
 
 ## Verify the stack
 
-Verify the health status of both containers after deployment:
+Verify the health status of all containers after deployment:
 
 ```bash
 docker inspect --format '{{.State.Health.Status}}' actual-budget
 docker inspect --format '{{.State.Health.Status}}' pocketbase
+docker inspect --format '{{.State.Health.Status}}' actual-mcp
 ```
 
 Each command must print `healthy`.
+
+Verify the Actual Budget connection from the `actual-mcp` container:
+
+```bash
+docker exec actual-mcp node build/index.js --test-resources
+```
+
+The command must list each account in the selected budget.
+If the command fails, check the logs for an authentication error:
+
+```bash
+docker logs actual-mcp
+```
+
+The server connects to Actual Budget on the first tool call.
+An expired session token also causes an authentication error on the first tool call.
+
+Connect an MCP client from a container on the `proxy` network only.
+Use the URL `http://actual-mcp:3000/mcp`.
+Send the bearer token in the `Authorization` header.
+Use `Bearer` as the scheme name.
+Do not publish a host port for this service.
