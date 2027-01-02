@@ -59,7 +59,7 @@ services:
 
   # --- TIER 02: DASHBOARD ---
   02-homepage:
-    image: ghcr.io/gethomepage/homepage:v2.11.0
+    image: ghcr.io/gethomepage/homepage:v2.11.1
     container_name: 02-homepage
     restart: unless-stopped
     entrypoint:
